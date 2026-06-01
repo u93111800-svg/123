@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>臺灣犬貓統計數據儀表板 | 農業部開放資料</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --surface2: #f4f2ed;
+  --border: rgba(30,22,10,0.09);
+  --border-mid: rgba(30,22,10,0.15);
+  --ink: #1e160a;
+  --ink-2: rgba(30,22,10,0.55);
+  --ink-3: rgba(30,22,10,0.35);
+  --accent: #b8722a;
+  --accent-pale: #f5e8d4;
+  --accent-light: #e8c48a;
+  --teal: #1e6b6b;
+  --teal-pale: #e0f0f0;
+  --rust: #9e3d22;
+  --rust-pale: #faeae3;
+  --sage: #4a6e4a;
+  --sage-pale: #e8f0e8;
+  --shadow-sm: 0 1px 4px rgba(30,22,10,0.07), 0 4px 16px rgba(30,22,10,0.05);
+  --shadow-md: 0 2px 8px rgba(30,22,10,0.08), 0 8px 32px rgba(30,22,10,0.07);
+  --r: 14px;
+  --r-sm: 8px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:16px;}
+
+body{
+  font-family:'Noto Sans TC',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  background:var(--surface);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:5rem 2rem 7rem;
+  border-bottom:1px solid var(--border);
+}
+
+.hero-deco{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+
+.hero-circle{
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(184,114,42,0.12);
+}
+
+.hero-circle:nth-child(1){width:560px;height:560px;top:-100px;right:-120px;}
+.hero-circle:nth-child(2){width:320px;height:320px;top:60px;right:40px;}
+.hero-circle:nth-child(3){width:160px;height:160px;top:160px;right:180px;}
+.hero-circle:nth-child(4){width:900px;height:900px;bottom:-400px;left:-300px;opacity:0.5;}
+
+.hero-content{
+  position:relative;z-index:1;
+  text-align:center;max-width:860px;
+}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:0.6rem;
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--accent);
+  background:var(--accent-pale);
+  border:1px solid rgba(184,114,42,0.2);
+  padding:0.4rem 1rem;border-radius:100px;
+  margin-bottom:2.2rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.15s forwards;
+}
+
+.hero-eyebrow::before{
+  content:'';display:block;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+}
+
+.hero-title{
+  font-family:'Noto Serif TC',serif;
+  font-size:clamp(2.2rem,5.5vw,4.8rem);
+  font-weight:700;line-height:1.15;
+  letter-spacing:-0.01em;
+  color:var(--ink);
+  margin-bottom:1.2rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.3s forwards;
+}
+
+.hero-title em{
+  font-style:normal;
+  color:var(--accent);
+  font-weight:700;
+}
+
+.hero-author{
+  font-family:'DM Mono',monospace;
+  font-size:0.8rem;
+  color:var(--ink-3);
+  letter-spacing:0.06em;
+  margin-bottom:1.8rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.4s forwards;
+}
+
+.hero-desc{
+  font-size:1rem;color:var(--ink-2);
+  line-height:1.85;max-width:560px;
+  margin:0 auto 3.5rem;
+  font-weight:300;
+  opacity:0;animation:fadeUp 0.7s ease 0.5s forwards;
+}
+
+.hero-stats{
+  display:flex;gap:0;
+  justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:fadeUp 0.7s ease 0.65s forwards;
+  border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface2);overflow:hidden;
+}
+
+.hero-stat{
+  flex:1 1 160px;
+  padding:1.6rem 1.2rem;
+  text-align:center;
+  border-right:1px solid var(--border);
+}
+
+.hero-stat:last-child{border-right:none;}
+
+.hero-stat .h-num{
+  font-family:'DM Mono',monospace;
+  font-size:clamp(1.5rem,2.5vw,2.2rem);font-weight:500;
+  color:var(--accent);display:block;line-height:1;margin-bottom:0.4rem;
+}
+
+.hero-stat .h-label{
+  font-size:0.72rem;color:var(--ink-3);
+  letter-spacing:0.04em;
+}
+
+.hero-scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  opacity:0;animation:fadeIn 1s ease 1.4s forwards;
+}
+
+.hero-scroll-hint span{
+  font-family:'DM Mono',monospace;font-size:0.6rem;
+  letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+
+.scroll-bar{
+  width:1px;height:36px;
+  background:linear-gradient(to bottom,var(--accent),transparent);
+  animation:scrollPulse 2s ease infinite;
+}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(248,246,241,0.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  height:52px;padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.nav-brand{
+  display:flex;align-items:center;gap:0.6rem;
+  font-family:'DM Mono',monospace;font-size:0.7rem;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--ink);
+}
+
+.nav-brand-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);display:block;
+}
+
+.nav-links{display:flex;gap:0.25rem;list-style:none;}
+
+.nav-links a{
+  font-family:'DM Mono',monospace;font-size:0.67rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink-2);text-decoration:none;
+  padding:0.35rem 0.75rem;border-radius:6px;
+  transition:all 0.15s;
+}
+
+.nav-links a:hover{color:var(--accent);background:var(--accent-pale);}
+
+/* ── SECTIONS ── */
+.section-wrap{
+  max-width:1160px;margin:0 auto;
+  padding:5.5rem 2rem;
+}
+
+.section-head{margin-bottom:3rem;}
+
+.section-tag{
+  font-family:'DM Mono',monospace;
+  font-size:0.65rem;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:0.75rem;
+  display:flex;align-items:center;gap:0.6rem;
+}
+
+.section-tag::before{
+  content:'';display:block;width:20px;height:1.5px;background:var(--accent);
+}
+
+.section-title{
+  font-family:'Noto Serif TC',serif;
+  font-size:clamp(1.5rem,3vw,2.4rem);
+  font-weight:600;letter-spacing:-0.01em;
+  line-height:1.2;color:var(--ink);margin-bottom:0.6rem;
+}
+
+.section-body{
+  font-size:0.93rem;color:var(--ink-2);
+  line-height:1.8;max-width:620px;font-weight:300;
+}
+
+/* ── DIVIDER ── */
+.section-rule{
+  border:none;border-top:1px solid var(--border);
+  margin:0 2rem;
+}
+
+/* ── KPI GRID ── */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1.25rem;margin-top:2.5rem;
+}
+
+.kpi-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.75rem 1.5rem;
+  position:relative;overflow:hidden;
+  transition:transform 0.25s,box-shadow 0.25s;
+}
+
+.kpi-card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow-md);
+}
+
+.kpi-accent-bar{
+  position:absolute;top:0;left:0;right:0;
+  height:2px;border-radius:var(--r) var(--r) 0 0;
+}
+
+.kpi-card.dog .kpi-accent-bar{background:var(--teal);}
+.kpi-card.cat .kpi-accent-bar{background:var(--rust);}
+.kpi-card.stray .kpi-accent-bar{background:var(--accent);}
+.kpi-card.year .kpi-accent-bar{background:var(--sage);}
+
+.kpi-chip{
+  display:inline-block;font-size:0.65rem;
+  font-family:'DM Mono',monospace;letter-spacing:0.08em;
+  padding:0.25rem 0.65rem;border-radius:100px;
+  margin-bottom:1.2rem;
+}
+
+.kpi-card.dog .kpi-chip{background:var(--teal-pale);color:var(--teal);}
+.kpi-card.cat .kpi-chip{background:var(--rust-pale);color:var(--rust);}
+.kpi-card.stray .kpi-chip{background:var(--accent-pale);color:var(--accent);}
+.kpi-card.year .kpi-chip{background:var(--sage-pale);color:var(--sage);}
+
+.kpi-num{
+  font-family:'DM Mono',monospace;
+  font-size:2.1rem;font-weight:500;
+  display:block;line-height:1;margin-bottom:0.5rem;
+}
+
+.kpi-card.dog .kpi-num{color:var(--teal);}
+.kpi-card.cat .kpi-num{color:var(--rust);}
+.kpi-card.stray .kpi-num{color:var(--accent);}
+.kpi-card.year .kpi-num{color:var(--sage);}
+
+.kpi-label{
+  font-size:0.8rem;color:var(--ink-2);font-weight:400;line-height:1.5;
+}
+
+/* ── CHART CONTAINER ── */
+.chart-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:2rem 2rem 1.5rem;
+  margin-top:1.5rem;
+  box-shadow:var(--shadow-sm);
+}
+
+.chart-box-header{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem;
+}
+
+.chart-box-title{
+  font-family:'Noto Serif TC',serif;
+  font-size:1rem;font-weight:600;color:var(--ink);
+}
+
+.chart-legend{display:flex;gap:1.25rem;flex-wrap:wrap;}
+
+.leg-item{
+  display:flex;align-items:center;gap:0.45rem;
+  font-family:'DM Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.06em;color:var(--ink-2);
+}
+
+.leg-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+
+/* ── CONTROLS ── */
+.tab-bar{
+  display:flex;gap:0.4rem;flex-wrap:wrap;
+  margin-bottom:1.25rem;
+}
+
+.tab-btn{
+  font-family:'DM Mono',monospace;font-size:0.67rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  border:1px solid var(--border);
+  background:var(--surface);color:var(--ink-2);
+  padding:0.45rem 1.1rem;border-radius:100px;
+  cursor:pointer;transition:all 0.15s;
+}
+
+.tab-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+.tab-btn.active{
+  background:var(--ink);color:var(--accent-light);
+  border-color:var(--ink);
+}
+
+/* ── COUNTY GRID ── */
+.county-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(142px,1fr));
+  gap:0.85rem;margin-top:2.5rem;
+}
+
+.county-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:1.1rem 1rem;
+  transition:all 0.2s;cursor:pointer;
+}
+
+.county-card:hover{
+  border-color:var(--accent);
+  box-shadow:0 4px 16px rgba(184,114,42,0.1);
+  transform:translateY(-2px);
+}
+
+.county-card.selected{
+  border-color:var(--accent);
+  background:var(--accent-pale);
+}
+
+.county-name{font-size:0.88rem;font-weight:500;margin-bottom:0.5rem;color:var(--ink);}
+
+.county-stat{
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  margin-top:0.2rem;
+}
+
+.county-stat.dog{color:var(--teal);}
+.county-stat.cat{color:var(--rust);}
+
+/* ── COUNTY DETAIL ── */
+#countyDetail{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:2rem;margin-top:1.5rem;
+  box-shadow:var(--shadow-sm);
+  display:none;
+}
+
+#countyDetail.visible{display:block;}
+
+.detail-header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;margin-bottom:1.75rem;flex-wrap:wrap;
+}
+
+.detail-name{
+  font-family:'Noto Serif TC',serif;
+  font-size:1.4rem;font-weight:600;color:var(--ink);
+}
+
+.close-btn{
+  font-family:'DM Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  border:1px solid var(--border-mid);background:none;
+  color:var(--ink-2);padding:0.4rem 0.9rem;
+  border-radius:100px;cursor:pointer;transition:all 0.15s;
+}
+
+.close-btn:hover{background:var(--ink);color:var(--accent-light);border-color:var(--ink);}
+
+/* ── TABLE ── */
+.table-wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;margin-top:2rem;
+  box-shadow:var(--shadow-sm);
+}
+
+.table-toolbar{
+  padding:1.25rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  background:var(--surface2);
+  display:flex;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;gap:0.75rem;
+}
+
+.table-toolbar-title{
+  font-family:'Noto Serif TC',serif;
+  font-size:0.95rem;font-weight:600;
+  display:flex;align-items:center;gap:0.6rem;
+}
+
+.row-count{
+  font-family:'DM Mono',monospace;font-size:0.7rem;
+  background:var(--accent-pale);color:var(--accent);
+  padding:0.2rem 0.65rem;border-radius:100px;
+}
+
+.toolbar-controls{display:flex;gap:0.6rem;flex-wrap:wrap;}
+
+.filter-select,
+.search-input{
+  font-family:'DM Mono',monospace;font-size:0.73rem;
+  border:1px solid var(--border-mid);border-radius:8px;
+  padding:0.45rem 0.9rem;background:var(--surface);
+  color:var(--ink);outline:none;
+  transition:border-color 0.15s;
+}
+
+.filter-select:focus,
+.search-input:focus{border-color:var(--accent);}
+
+.search-input{width:180px;}
+
+table{width:100%;border-collapse:collapse;}
+
+thead th{
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--ink-3);padding:0.9rem 1.25rem;
+  text-align:left;border-bottom:1px solid var(--border);
+  cursor:pointer;user-select:none;white-space:nowrap;
+  transition:color 0.15s;
+}
+
+thead th:hover,thead th.sorted{color:var(--accent);}
+
+thead th.sorted::after{content:' ↓';}
+thead th.sorted.asc::after{content:' ↑';}
+
+tbody tr{
+  border-bottom:1px solid rgba(30,22,10,0.04);
+  transition:background 0.1s;
+}
+
+tbody tr:hover{background:rgba(184,114,42,0.03);}
+tbody tr:last-child{border-bottom:none;}
+
+tbody td{padding:0.85rem 1.25rem;font-size:0.86rem;}
+
+.td-year{
+  font-family:'DM Mono',monospace;font-size:0.75rem;
+  color:var(--ink-3);
+}
+
+.td-county{font-weight:500;}
+
+.td-num{font-family:'DM Mono',monospace;font-size:0.83rem;}
+.td-dog{color:var(--teal);}
+.td-cat{color:var(--rust);}
+.td-stray{color:var(--accent);}
+
+.bar-wrap{display:flex;align-items:center;gap:0.5rem;}
+
+.mini-bar{height:4px;border-radius:2px;min-width:2px;flex-shrink:0;}
+
+/* ── INSIGHTS ── */
+.insights-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+  gap:1.25rem;margin-top:2.5rem;
+}
+
+.insight-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:1.75rem 1.5rem;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+
+.insight-card:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md);
+}
+
+.insight-header{
+  display:flex;align-items:flex-start;gap:0.75rem;
+  margin-bottom:0.85rem;
+}
+
+.insight-icon-wrap{
+  width:36px;height:36px;border-radius:9px;
+  flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:1.1rem;
+}
+
+.insight-card:nth-child(1) .insight-icon-wrap{background:var(--teal-pale);}
+.insight-card:nth-child(2) .insight-icon-wrap{background:var(--accent-pale);}
+.insight-card:nth-child(3) .insight-icon-wrap{background:var(--rust-pale);}
+.insight-card:nth-child(4) .insight-icon-wrap{background:var(--sage-pale);}
+.insight-card:nth-child(5) .insight-icon-wrap{background:var(--accent-pale);}
+.insight-card:nth-child(6) .insight-icon-wrap{background:var(--teal-pale);}
+
+.insight-title{
+  font-family:'Noto Serif TC',serif;
+  font-size:0.95rem;font-weight:600;
+  color:var(--ink);line-height:1.4;padding-top:0.2rem;
+}
+
+.insight-text{
+  font-size:0.83rem;color:var(--ink-2);
+  line-height:1.75;font-weight:300;
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);
+  color:rgba(248,246,241,0.5);
+  padding:3.5rem 2rem;
+  text-align:center;
+  border-top:none;
+}
+
+.footer-inner{max-width:680px;margin:0 auto;}
+
+.footer-logo{
+  font-family:'Noto Serif TC',serif;
+  font-size:1.1rem;font-weight:600;
+  color:var(--accent-light);
+  margin-bottom:1rem;
+}
+
+.footer-text{
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.06em;
+  line-height:2.2;color:rgba(248,246,241,0.45);
+}
+
+.footer-text a{
+  color:var(--accent-light);text-decoration:none;
+  border-bottom:1px solid rgba(232,196,138,0.3);
+  transition:border-color 0.15s;
+}
+
+.footer-text a:hover{border-color:var(--accent-light);}
+
+.footer-divider{
+  border:none;border-top:1px solid rgba(248,246,241,0.08);
+  margin:1.5rem 0;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes fadeIn{
+  from{opacity:0;}to{opacity:1;}
+}
+
+@keyframes scrollPulse{
+  0%,100%{opacity:0.3;transform:scaleY(1);}
+  50%{opacity:0.8;transform:scaleY(1.06);}
+}
+
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.6s ease,transform 0.6s ease;
+}
+
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+.reveal-delay-1{transition-delay:0.1s;}
+.reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:720px){
+  nav .nav-links{display:none;}
+  .hero-stats{flex-direction:column;gap:0;}
+  .hero-stat{border-right:none;border-bottom:1px solid var(--border);}
+  .hero-stat:last-child{border-bottom:none;}
+  .chart-box{padding:1.25rem;}
+  thead th,tbody td{padding:0.75rem 0.9rem;}
+  .county-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-deco">
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">農業部 · 政府開放資料 · COA Open Data</div>
+    <h1 class="hero-title">臺灣<em>犬貓</em>統計<br>數據儀表板</h1>
+    <p class="hero-author">作者：李俊億</p>
+    <p class="hero-desc">
+      涵蓋民國 90 至 113 年，全臺 22 縣市家犬、家貓與遊蕩犬數量之完整歷年紀錄，
+      清晰呈現臺灣寵物社會的長期演變趨勢。
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="h-num" id="heroTotalDog">—</span>
+        <span class="h-label">112年全臺家犬</span>
+      </div>
+      <div class="hero-stat">
+        <span class="h-num" id="heroTotalCat">—</span>
+        <span class="h-label">112年全臺家貓</span>
+      </div>
+      <div class="hero-stat">
+        <span class="h-num" id="heroTotalStray">—</span>
+        <span class="h-label">113年遊蕩犬</span>
+      </div>
+      <div class="hero-stat">
+        <span class="h-num">24+</span>
+        <span class="h-label">年份跨度</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-bar"></div>
+    <span>Scroll</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="nav-brand-dot"></span>
+    COA Pet Stats
+  </div>
+  <ul class="nav-links">
+    <li><a href="#overview">總覽</a></li>
+    <li><a href="#trends">趨勢</a></li>
+    <li><a href="#counties">縣市</a></li>
+    <li><a href="#data">資料表</a></li>
+    <li><a href="#insights">洞察</a></li>
+  </ul>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="overview">
+  <div class="section-wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Overview</div>
+      <h2 class="section-title">數據總覽</h2>
+      <p class="section-body">
+        本資料集由農業部（前農委會）提供，統計各縣市登記家犬、家貓及實地調查遊蕩犬數量，
+        為臺灣動物政策制定的重要依據，資料年份橫跨民國 90 年至 113 年。
+      </p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card dog reveal reveal-delay-1">
+        <div class="kpi-accent-bar"></div>
+        <div class="kpi-chip">HOME DOG</div>
+        <span class="kpi-num" id="kpiDog">—</span>
+        <span class="kpi-label">112年全臺家犬登記數</span>
+      </div>
+      <div class="kpi-card cat reveal reveal-delay-2">
+        <div class="kpi-accent-bar"></div>
+        <div class="kpi-chip">HOME CAT</div>
+        <span class="kpi-num" id="kpiCat">—</span>
+        <span class="kpi-label">112年全臺家貓登記數</span>
+      </div>
+      <div class="kpi-card stray reveal reveal-delay-3">
+        <div class="kpi-accent-bar"></div>
+        <div class="kpi-chip">STRAY DOG</div>
+        <span class="kpi-num" id="kpiStray">—</span>
+        <span class="kpi-label">歷年單縣市最高遊蕩犬數</span>
+      </div>
+      <div class="kpi-card year reveal">
+        <div class="kpi-accent-bar"></div>
+        <div class="kpi-chip">DATA SPAN</div>
+        <span class="kpi-num" style="color:var(--sage)">24</span>
+        <span class="kpi-label">資料年份跨度（90–113年）</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-rule">
+
+<!-- TRENDS -->
+<div id="trends">
+  <div class="section-wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Trends</div>
+      <h2 class="section-title">歷年趨勢</h2>
+      <p class="section-body">觀察全臺加總的家犬、家貓與遊蕩犬歷年數量，了解各類別長期變化與政策影響。</p>
+    </div>
+    <div class="tab-bar reveal">
+      <button class="tab-btn active" onclick="switchChart('all',this)">全臺加總</button>
+      <button class="tab-btn" onclick="switchChart('dog',this)">家犬</button>
+      <button class="tab-btn" onclick="switchChart('cat',this)">家貓</button>
+      <button class="tab-btn" onclick="switchChart('stray',this)">遊蕩犬</button>
+    </div>
+    <div class="chart-box reveal">
+      <div class="chart-box-header">
+        <span class="chart-box-title" id="trendTitle">全臺歷年犬貓數量</span>
+        <div class="chart-legend" id="trendLegend">
+          <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div>家犬</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--rust)"></div>家貓</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>遊蕩犬</div>
+        </div>
+      </div>
+      <canvas id="trendChart" height="300"></canvas>
+    </div>
+  </div>
+</div>
+
+<hr class="section-rule">
+
+<!-- COUNTIES -->
+<div id="counties">
+  <div class="section-wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Counties</div>
+      <h2 class="section-title">縣市探索</h2>
+      <p class="section-body">以112年最近完整調查數據排序，點選縣市查看歷年趨勢詳情。</p>
+    </div>
+    <div class="county-grid reveal" id="countyGrid"></div>
+    <div id="countyDetail">
+      <div class="detail-header">
+        <h3 class="detail-name" id="detailName">—</h3>
+        <button class="close-btn" onclick="closeDetail()">關閉</button>
+      </div>
+      <canvas id="countyChart" height="260"></canvas>
+    </div>
+  </div>
+</div>
+
+<hr class="section-rule">
+
+<!-- DATA TABLE -->
+<div id="data">
+  <div class="section-wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Data</div>
+      <h2 class="section-title">完整資料表</h2>
+      <p class="section-body">可依縣市搜尋、年份篩選，點擊欄位標題排序，快速找到目標數據。</p>
+    </div>
+    <div class="table-wrap reveal">
+      <div class="table-toolbar">
+        <div class="table-toolbar-title">
+          所有紀錄
+          <span class="row-count" id="rowCount"></span>
+        </div>
+        <div class="toolbar-controls">
+          <select class="filter-select" id="yearFilter" onchange="filterTable()">
+            <option value="">全部年份</option>
+          </select>
+          <input class="search-input" type="text" id="searchBox" placeholder="搜尋縣市…" oninput="filterTable()">
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTable('year',this)">年份</th>
+              <th onclick="sortTable('county',this)">縣市</th>
+              <th onclick="sortTable('dog',this)">家犬數</th>
+              <th onclick="sortTable('cat',this)">家貓數</th>
+              <th onclick="sortTable('stray',this)">遊蕩犬數</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-rule">
+
+<!-- INSIGHTS -->
+<div id="insights">
+  <div class="section-wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Insights</div>
+      <h2 class="section-title">數據洞察</h2>
+      <p class="section-body">從長達24年的歷史資料中提煉關鍵發現，呈現臺灣寵物社會的深層趨勢。</p>
+    </div>
+    <div class="insights-grid reveal" id="insightsGrid"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">臺灣犬貓統計數據儀表板</div>
+    <hr class="footer-divider">
+    <div class="footer-text">
+      <div>作者：<span style="color:var(--accent-light)">李俊億</span></div>
+      <div>資料來源：農業部，政府資料開放平台，<a href="https://data.gov.tw/dataset/41771" target="_blank">https://data.gov.tw/dataset/41771</a></div>
+      <div>統計類別：家犬 · 家貓 · 遊蕩犬 ｜ 年份範圍：民國 90 年 — 113 年</div>
+      <div style="margin-top:0.5rem;opacity:0.45;">本儀表板僅供資料視覺化展示，不代表官方立場</div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const RAW=[
+  {year:113,county:'連江縣',dog:0,cat:0,stray:26},
+  {year:113,county:'金門縣',dog:0,cat:0,stray:167},
+  {year:113,county:'嘉義市',dog:0,cat:0,stray:906},
+  {year:113,county:'新竹市',dog:0,cat:0,stray:516},
+  {year:113,county:'基隆市',dog:0,cat:0,stray:3112},
+  {year:113,county:'澎湖縣',dog:0,cat:0,stray:520},
+  {year:113,county:'花蓮縣',dog:0,cat:0,stray:6983},
+  {year:113,county:'臺東縣',dog:0,cat:0,stray:8551},
+  {year:113,county:'屏東縣',dog:0,cat:0,stray:10024},
+  {year:113,county:'嘉義縣',dog:0,cat:0,stray:16944},
+  {year:113,county:'雲林縣',dog:0,cat:0,stray:4934},
+  {year:113,county:'南投縣',dog:0,cat:0,stray:9644},
+  {year:113,county:'彰化縣',dog:0,cat:0,stray:9313},
+  {year:113,county:'苗栗縣',dog:0,cat:0,stray:7403},
+  {year:113,county:'新竹縣',dog:0,cat:0,stray:2396},
+  {year:113,county:'宜蘭縣',dog:0,cat:0,stray:1630},
+  {year:113,county:'桃園市',dog:0,cat:0,stray:7893},
+  {year:113,county:'高雄市',dog:0,cat:0,stray:10200},
+  {year:113,county:'臺南市',dog:0,cat:0,stray:19990},
+  {year:113,county:'臺中市',dog:0,cat:0,stray:8542},
+  {year:113,county:'臺北市',dog:0,cat:0,stray:1908},
+  {year:113,county:'新北市',dog:0,cat:0,stray:9982},
+  {year:112,county:'連江縣',dog:253,cat:463,stray:0},
+  {year:112,county:'金門縣',dog:5681,cat:3887,stray:0},
+  {year:112,county:'嘉義市',dog:15524,cat:10957,stray:0},
+  {year:112,county:'新竹市',dog:25108,cat:21217,stray:0},
+  {year:112,county:'基隆市',dog:15279,cat:11957,stray:0},
+  {year:112,county:'澎湖縣',dog:5327,cat:5436,stray:0},
+  {year:112,county:'花蓮縣',dog:26973,cat:27147,stray:0},
+  {year:112,county:'臺東縣',dog:23974,cat:20382,stray:0},
+  {year:112,county:'屏東縣',dog:67967,cat:29201,stray:0},
+  {year:112,county:'嘉義縣',dog:38581,cat:20354,stray:0},
+  {year:112,county:'雲林縣',dog:44872,cat:31443,stray:0},
+  {year:112,county:'南投縣',dog:47789,cat:27425,stray:0},
+  {year:112,county:'彰化縣',dog:73055,cat:55720,stray:0},
+  {year:112,county:'苗栗縣',dog:46075,cat:36860,stray:0},
+  {year:112,county:'新竹縣',dog:43730,cat:46923,stray:0},
+  {year:112,county:'宜蘭縣',dog:20874,cat:26597,stray:0},
+  {year:112,county:'桃園市',dog:150174,cat:116175,stray:0},
+  {year:112,county:'高雄市',dog:231286,cat:161534,stray:0},
+  {year:112,county:'臺南市',dog:113356,cat:95747,stray:0},
+  {year:112,county:'臺中市',dog:152469,cat:123883,stray:0},
+  {year:112,county:'臺北市',dog:118739,cat:157155,stray:0},
+  {year:112,county:'新北市',dog:213551,cat:280986,stray:0},
+  {year:111,county:'連江縣',dog:0,cat:0,stray:22},
+  {year:111,county:'金門縣',dog:0,cat:0,stray:161},
+  {year:111,county:'嘉義市',dog:0,cat:0,stray:2695},
+  {year:111,county:'新竹市',dog:0,cat:0,stray:2657},
+  {year:111,county:'基隆市',dog:0,cat:0,stray:1570},
+  {year:111,county:'澎湖縣',dog:0,cat:0,stray:2217},
+  {year:111,county:'花蓮縣',dog:0,cat:0,stray:11762},
+  {year:111,county:'臺東縣',dog:0,cat:0,stray:6757},
+  {year:111,county:'屏東縣',dog:0,cat:0,stray:11711},
+  {year:111,county:'嘉義縣',dog:0,cat:0,stray:12111},
+  {year:111,county:'雲林縣',dog:0,cat:0,stray:7444},
+  {year:111,county:'南投縣',dog:0,cat:0,stray:9859},
+  {year:111,county:'彰化縣',dog:0,cat:0,stray:13352},
+  {year:111,county:'苗栗縣',dog:0,cat:0,stray:3892},
+  {year:111,county:'新竹縣',dog:0,cat:0,stray:2051},
+  {year:111,county:'宜蘭縣',dog:0,cat:0,stray:3126},
+  {year:111,county:'桃園市',dog:0,cat:0,stray:15995},
+  {year:111,county:'高雄市',dog:0,cat:0,stray:15812},
+  {year:111,county:'臺南市',dog:0,cat:0,stray:11372},
+  {year:111,county:'臺中市',dog:0,cat:0,stray:10846},
+  {year:111,county:'臺北市',dog:0,cat:0,stray:2364},
+  {year:111,county:'新北市',dog:0,cat:0,stray:10920},
+  {year:110,county:'連江縣',dog:375,cat:68,stray:0},
+  {year:110,county:'金門縣',dog:4899,cat:1781,stray:0},
+  {year:110,county:'嘉義市',dog:13618,cat:7133,stray:0},
+  {year:110,county:'新竹市',dog:21975,cat:14955,stray:0},
+  {year:110,county:'基隆市',dog:15949,cat:15189,stray:0},
+  {year:110,county:'澎湖縣',dog:4466,cat:3015,stray:0},
+  {year:110,county:'花蓮縣',dog:26597,cat:22227,stray:0},
+  {year:110,county:'臺東縣',dog:13674,cat:9572,stray:0},
+  {year:110,county:'屏東縣',dog:59796,cat:21152,stray:0},
+  {year:110,county:'嘉義縣',dog:34579,cat:19413,stray:0},
+  {year:110,county:'雲林縣',dog:50389,cat:38791,stray:0},
+  {year:110,county:'南投縣',dog:37825,cat:15559,stray:0},
+  {year:110,county:'彰化縣',dog:64868,cat:48473,stray:0},
+  {year:110,county:'苗栗縣',dog:43999,cat:16823,stray:0},
+  {year:110,county:'新竹縣',dog:30656,cat:15504,stray:0},
+  {year:110,county:'宜蘭縣',dog:18749,cat:12088,stray:0},
+  {year:110,county:'桃園市',dog:168774,cat:107728,stray:0},
+  {year:110,county:'高雄市',dog:100266,cat:88329,stray:0},
+  {year:110,county:'臺南市',dog:77333,cat:72290,stray:0},
+  {year:110,county:'臺中市',dog:139957,cat:100532,stray:0},
+  {year:110,county:'臺北市',dog:126358,cat:101635,stray:0},
+  {year:110,county:'新北市',dog:180116,cat:138551,stray:0},
+  {year:109,county:'澎湖縣',dog:0,cat:0,stray:0},
+  {year:109,county:'連江縣',dog:0,cat:0,stray:204},
+  {year:109,county:'金門縣',dog:0,cat:0,stray:1173},
+  {year:109,county:'嘉義市',dog:0,cat:0,stray:890},
+  {year:109,county:'新竹市',dog:0,cat:0,stray:3225},
+  {year:109,county:'基隆市',dog:0,cat:0,stray:1053},
+  {year:109,county:'花蓮縣',dog:0,cat:0,stray:5975},
+  {year:109,county:'臺東縣',dog:0,cat:0,stray:3791},
+  {year:109,county:'屏東縣',dog:0,cat:0,stray:20291},
+  {year:109,county:'嘉義縣',dog:0,cat:0,stray:17408},
+  {year:109,county:'雲林縣',dog:0,cat:0,stray:5799},
+  {year:109,county:'南投縣',dog:0,cat:0,stray:6724},
+  {year:109,county:'彰化縣',dog:0,cat:0,stray:9168},
+  {year:109,county:'苗栗縣',dog:0,cat:0,stray:2905},
+  {year:109,county:'新竹縣',dog:0,cat:0,stray:4186},
+  {year:109,county:'宜蘭縣',dog:0,cat:0,stray:3930},
+  {year:109,county:'桃園市',dog:0,cat:0,stray:11062},
+  {year:109,county:'高雄市',dog:0,cat:0,stray:17271},
+  {year:109,county:'臺南市',dog:0,cat:0,stray:19539},
+  {year:109,county:'臺中市',dog:0,cat:0,stray:6686},
+  {year:109,county:'臺北市',dog:0,cat:0,stray:3259},
+  {year:109,county:'新北市',dog:0,cat:0,stray:11328},
+  {year:108,county:'澎湖縣',dog:4629,cat:3212,stray:0},
+  {year:108,county:'連江縣',dog:448,cat:239,stray:0},
+  {year:108,county:'金門縣',dog:6573,cat:2314,stray:0},
+  {year:108,county:'嘉義市',dog:15584,cat:6033,stray:0},
+  {year:108,county:'新竹市',dog:39056,cat:21215,stray:0},
+  {year:108,county:'基隆市',dog:16812,cat:8041,stray:0},
+  {year:108,county:'花蓮縣',dog:33860,cat:13240,stray:0},
+  {year:108,county:'臺東縣',dog:31167,cat:14779,stray:0},
+  {year:108,county:'屏東縣',dog:105977,cat:33411,stray:0},
+  {year:108,county:'嘉義縣',dog:50274,cat:15390,stray:0},
+  {year:108,county:'雲林縣',dog:58899,cat:15449,stray:0},
+  {year:108,county:'南投縣',dog:51506,cat:21175,stray:0},
+  {year:108,county:'彰化縣',dog:80138,cat:30568,stray:0},
+  {year:108,county:'苗栗縣',dog:41954,cat:16782,stray:0},
+  {year:108,county:'新竹縣',dog:46940,cat:19530,stray:0},
+  {year:108,county:'宜蘭縣',dog:37904,cat:11040,stray:0},
+  {year:108,county:'桃園市',dog:131010,cat:82349,stray:0},
+  {year:108,county:'高雄市',dog:196423,cat:79940,stray:0},
+  {year:108,county:'臺南市',dog:85038,cat:61489,stray:0},
+  {year:108,county:'臺中市',dog:150907,cat:69986,stray:0},
+  {year:108,county:'臺北市',dog:140959,cat:123768,stray:0},
+  {year:108,county:'新北市',dog:211383,cat:113821,stray:0},
+  {year:107,county:'澎湖縣',dog:0,cat:0,stray:3008},
+  {year:107,county:'臺南市',dog:0,cat:0,stray:22176},
+  {year:107,county:'臺東縣',dog:0,cat:0,stray:8485},
+  {year:107,county:'臺北市',dog:0,cat:0,stray:4660},
+  {year:107,county:'臺中市',dog:0,cat:0,stray:7029},
+  {year:107,county:'彰化縣',dog:0,cat:0,stray:16473},
+  {year:107,county:'嘉義縣',dog:0,cat:0,stray:9097},
+  {year:107,county:'嘉義市',dog:0,cat:0,stray:3094},
+  {year:107,county:'新竹縣',dog:0,cat:0,stray:5659},
+  {year:107,county:'新竹市',dog:0,cat:0,stray:783},
+  {year:107,county:'新北市',dog:0,cat:0,stray:12202},
+  {year:107,county:'雲林縣',dog:0,cat:0,stray:3542},
+  {year:107,county:'連江縣',dog:0,cat:0,stray:41},
+  {year:107,county:'基隆市',dog:0,cat:0,stray:4807},
+  {year:107,county:'高雄市',dog:0,cat:0,stray:5992},
+  {year:107,county:'桃園市',dog:0,cat:0,stray:9686},
+  {year:107,county:'苗栗縣',dog:0,cat:0,stray:1685},
+  {year:107,county:'屏東縣',dog:0,cat:0,stray:10973},
+  {year:107,county:'南投縣',dog:0,cat:0,stray:4243},
+  {year:107,county:'金門縣',dog:0,cat:0,stray:305},
+  {year:107,county:'花蓮縣',dog:0,cat:0,stray:8167},
+  {year:107,county:'宜蘭縣',dog:0,cat:0,stray:4667},
+  {year:106,county:'嘉義市',dog:15432,cat:4588,stray:0},
+  {year:106,county:'新竹市',dog:36605,cat:12202,stray:0},
+  {year:106,county:'基隆市',dog:21147,cat:9559,stray:0},
+  {year:106,county:'花蓮縣',dog:38924,cat:17609,stray:0},
+  {year:106,county:'臺東縣',dog:28988,cat:10891,stray:0},
+  {year:106,county:'屏東縣',dog:94456,cat:29517,stray:0},
+  {year:106,county:'嘉義縣',dog:43753,cat:13563,stray:0},
+  {year:106,county:'雲林縣',dog:53443,cat:17320,stray:0},
+  {year:106,county:'南投縣',dog:69851,cat:14552,stray:0},
+  {year:106,county:'彰化縣',dog:93655,cat:26192,stray:0},
+  {year:106,county:'苗栗縣',dog:83118,cat:27706,stray:0},
+  {year:106,county:'新竹縣',dog:47815,cat:26114,stray:0},
+  {year:106,county:'宜蘭縣',dog:36813,cat:11049,stray:0},
+  {year:106,county:'桃園市',dog:151490,cat:68560,stray:0},
+  {year:106,county:'高雄市',dog:191038,cat:82049,stray:0},
+  {year:106,county:'臺南市',dog:93065,cat:52960,stray:0},
+  {year:106,county:'臺中市',dog:166716,cat:76637,stray:0},
+  {year:106,county:'臺北市',dog:134756,cat:100660,stray:0},
+  {year:106,county:'新北市',dog:239413,cat:131621,stray:0},
+  {year:102,county:'嘉義市',dog:14988,cat:2090,stray:0},
+  {year:102,county:'新竹市',dog:23027,cat:19136,stray:0},
+  {year:102,county:'基隆市',dog:22988,cat:15123,stray:0},
+  {year:102,county:'澎湖縣',dog:2982,cat:1659,stray:0},
+  {year:102,county:'花蓮縣',dog:32902,cat:16228,stray:0},
+  {year:102,county:'臺東縣',dog:21390,cat:8355,stray:0},
+  {year:102,county:'屏東縣',dog:74033,cat:20689,stray:0},
+  {year:102,county:'嘉義縣',dog:44259,cat:6840,stray:0},
+  {year:102,county:'雲林縣',dog:70718,cat:11321,stray:0},
+  {year:102,county:'南投縣',dog:48535,cat:12778,stray:0},
+  {year:102,county:'彰化縣',dog:91701,cat:21378,stray:0},
+  {year:102,county:'苗栗縣',dog:44744,cat:18620,stray:0},
+  {year:102,county:'新竹縣',dog:47802,cat:10036,stray:0},
+  {year:102,county:'桃園縣',dog:152873,cat:41873,stray:0},
+  {year:102,county:'宜蘭縣',dog:40082,cat:2227,stray:0},
+  {year:102,county:'高雄市',dog:236190,cat:47206,stray:0},
+  {year:102,county:'臺南市',dog:146828,cat:32883,stray:0},
+  {year:102,county:'臺中市',dog:197626,cat:53687,stray:0},
+  {year:102,county:'臺北市',dog:154522,cat:124876,stray:0},
+  {year:102,county:'新北市',dog:273412,cat:111988,stray:0},
+  {year:100,county:'金門縣',dog:4728,cat:0,stray:0},
+  {year:100,county:'連江縣',dog:1293,cat:0,stray:0},
+  {year:100,county:'嘉義市',dog:13660,cat:3235,stray:0},
+  {year:100,county:'新竹市',dog:20216,cat:4788,stray:0},
+  {year:100,county:'基隆市',dog:19627,cat:4649,stray:0},
+  {year:100,county:'澎湖縣',dog:6634,cat:891,stray:0},
+  {year:100,county:'花蓮縣',dog:19736,cat:3770,stray:0},
+  {year:100,county:'臺東縣',dog:15859,cat:2142,stray:0},
+  {year:100,county:'屏東縣',dog:50166,cat:7875,stray:0},
+  {year:100,county:'嘉義縣',dog:31784,cat:4329,stray:0},
+  {year:100,county:'雲林縣',dog:41548,cat:5459,stray:0},
+  {year:100,county:'南投縣',dog:33543,cat:4827,stray:0},
+  {year:100,county:'彰化縣',dog:63376,cat:10346,stray:0},
+  {year:100,county:'苗栗縣',dog:34120,cat:5266,stray:0},
+  {year:100,county:'新竹縣',dog:32882,cat:4899,stray:0},
+  {year:100,county:'桃園縣',dog:113103,cat:22623,stray:0},
+  {year:100,county:'宜蘭縣',dog:25153,cat:4341,stray:0},
+  {year:100,county:'高雄市',dog:149486,cat:40732,stray:0},
+  {year:100,county:'臺南市',dog:99256,cat:22267,stray:0},
+  {year:100,county:'臺中市',dog:133215,cat:30324,stray:0},
+  {year:100,county:'臺北市',dog:139844,cat:66707,stray:0},
+  {year:100,county:'新北市',dog:198701,cat:53375,stray:0},
+  {year:98,county:'金門縣',dog:3596,cat:516,stray:87},
+  {year:98,county:'連江縣',dog:0,cat:0,stray:442},
+  {year:98,county:'高雄市',dog:46835,cat:10514,stray:3992},
+  {year:98,county:'臺北市',dog:149164,cat:74267,stray:3192},
+  {year:98,county:'臺南市',dog:32792,cat:7751,stray:673},
+  {year:98,county:'嘉義市',dog:11460,cat:3416,stray:573},
+  {year:98,county:'臺中市',dog:49310,cat:18474,stray:3145},
+  {year:98,county:'新竹市',dog:22855,cat:4734,stray:2304},
+  {year:98,county:'基隆市',dog:21765,cat:6376,stray:626},
+  {year:98,county:'澎湖縣',dog:3112,cat:448,stray:725},
+  {year:98,county:'花蓮縣',dog:29429,cat:4598,stray:2084},
+  {year:98,county:'臺東縣',dog:20752,cat:6917,stray:3130},
+  {year:98,county:'屏東縣',dog:56873,cat:6811,stray:1783},
+  {year:98,county:'高雄縣',dog:72156,cat:2858,stray:5513},
+  {year:98,county:'臺南縣',dog:52032,cat:14247,stray:5197},
+  {year:98,county:'嘉義縣',dog:34442,cat:7589,stray:3579},
+  {year:98,county:'雲林縣',dog:40412,cat:6233,stray:8646},
+  {year:98,county:'南投縣',dog:42882,cat:7021,stray:1202},
+  {year:98,county:'彰化縣',dog:71060,cat:8814,stray:7130},
+  {year:98,county:'臺中縣',dog:75828,cat:7583,stray:6029},
+  {year:98,county:'苗栗縣',dog:40646,cat:3952,stray:6543},
+  {year:98,county:'新竹縣',dog:47070,cat:7584,stray:5210},
+  {year:98,county:'桃園縣',dog:107624,cat:21137,stray:4020},
+  {year:98,county:'宜蘭縣',dog:13352,cat:3279,stray:4006},
+  {year:98,county:'臺北縣',dog:193156,cat:76120,stray:5060},
+  {year:96,county:'高雄市',dog:64533,cat:15151,stray:0},
+  {year:96,county:'臺北市',dog:138057,cat:56009,stray:0},
+  {year:96,county:'臺南市',dog:30988,cat:9786,stray:0},
+  {year:96,county:'嘉義市',dog:12272,cat:538,stray:0},
+  {year:96,county:'臺中市',dog:36806,cat:14921,stray:0},
+  {year:96,county:'新竹市',dog:21996,cat:1609,stray:0},
+  {year:96,county:'基隆市',dog:15875,cat:6145,stray:0},
+  {year:96,county:'澎湖縣',dog:3721,cat:1063,stray:0},
+  {year:96,county:'花蓮縣',dog:44852,cat:8918,stray:0},
+  {year:96,county:'臺東縣',dog:30673,cat:6025,stray:0},
+  {year:96,county:'屏東縣',dog:88664,cat:8461,stray:0},
+  {year:96,county:'高雄縣',dog:72328,cat:6265,stray:0},
+  {year:96,county:'臺南縣',dog:68317,cat:12158,stray:0},
+  {year:96,county:'嘉義縣',dog:37851,cat:5120,stray:0},
+  {year:96,county:'雲林縣',dog:71547,cat:9356,stray:0},
+  {year:96,county:'南投縣',dog:54737,cat:17493,stray:0},
+  {year:96,county:'彰化縣',dog:62302,cat:5006,stray:0},
+  {year:96,county:'臺中縣',dog:77114,cat:20826,stray:0},
+  {year:96,county:'苗栗縣',dog:45181,cat:12477,stray:0},
+  {year:96,county:'新竹縣',dog:58863,cat:4572,stray:0},
+  {year:96,county:'桃園縣',dog:87742,cat:13405,stray:0},
+  {year:96,county:'宜蘭縣',dog:11548,cat:1575,stray:0},
+  {year:96,county:'臺北縣',dog:203502,cat:48394,stray:0},
+  {year:94,county:'高雄市',dog:57203,cat:6822,stray:0},
+  {year:94,county:'臺北市',dog:142863,cat:52953,stray:0},
+  {year:94,county:'臺南市',dog:24916,cat:6610,stray:0},
+  {year:94,county:'嘉義市',dog:9496,cat:1499,stray:0},
+  {year:94,county:'臺中市',dog:30651,cat:4644,stray:0},
+  {year:94,county:'新竹市',dog:19603,cat:3016,stray:0},
+  {year:94,county:'基隆市',dog:23455,cat:4308,stray:0},
+  {year:94,county:'澎湖縣',dog:3968,cat:496,stray:0},
+  {year:94,county:'臺東縣',dog:18395,cat:7154,stray:0},
+  {year:94,county:'花蓮縣',dog:24868,cat:2926,stray:0},
+  {year:94,county:'宜蘭縣',dog:12263,cat:2453,stray:0},
+  {year:94,county:'屏東縣',dog:62825,cat:11615,stray:0},
+  {year:94,county:'高雄縣',dog:70849,cat:11719,stray:0},
+  {year:94,county:'臺南縣',dog:50276,cat:10272,stray:0},
+  {year:94,county:'嘉義縣',dog:30318,cat:3723,stray:0},
+  {year:94,county:'雲林縣',dog:42581,cat:1539,stray:0},
+  {year:94,county:'彰化縣',dog:65481,cat:12472,stray:0},
+  {year:94,county:'南投縣',dog:39523,cat:3162,stray:0},
+  {year:94,county:'臺中縣',dog:78409,cat:9472,stray:0},
+  {year:94,county:'苗栗縣',dog:37087,cat:11656,stray:0},
+  {year:94,county:'新竹縣',dog:43345,cat:4281,stray:0},
+  {year:94,county:'桃園縣',dog:83908,cat:15914,stray:0},
+  {year:94,county:'臺北縣',dog:169238,cat:32525,stray:0},
+  {year:92,county:'高雄市',dog:84433,cat:9887,stray:0},
+  {year:92,county:'臺北市',dog:217539,cat:52518,stray:0},
+  {year:92,county:'臺南市',dog:24767,cat:1189,stray:0},
+  {year:92,county:'臺中市',dog:52240,cat:17154,stray:0},
+  {year:92,county:'新竹市',dog:27984,cat:4568,stray:0},
+  {year:92,county:'基隆市',dog:14367,cat:2991,stray:0},
+  {year:92,county:'花蓮縣',dog:27923,cat:5505,stray:0},
+  {year:92,county:'臺東縣',dog:23134,cat:3391,stray:0},
+  {year:92,county:'屏東縣',dog:62705,cat:9628,stray:0},
+  {year:92,county:'高雄縣',dog:72438,cat:6676,stray:0},
+  {year:92,county:'臺南縣',dog:40098,cat:3532,stray:0},
+  {year:92,county:'嘉義縣',dog:28762,cat:4335,stray:0},
+  {year:92,county:'雲林縣',dog:40890,cat:4628,stray:0},
+  {year:92,county:'南投縣',dog:50980,cat:16934,stray:0},
+  {year:92,county:'彰化縣',dog:64921,cat:7498,stray:0},
+  {year:92,county:'臺中縣',dog:63121,cat:9767,stray:0},
+  {year:92,county:'苗栗縣',dog:59044,cat:3106,stray:0},
+  {year:92,county:'新竹縣',dog:38549,cat:23183,stray:0},
+  {year:92,county:'桃園縣',dog:92638,cat:22910,stray:0},
+  {year:92,county:'宜蘭縣',dog:20304,cat:2079,stray:0},
+  {year:92,county:'臺北縣',dog:229710,cat:35976,stray:0},
+  {year:90,county:'高雄市',dog:110547,cat:0,stray:6022},
+  {year:90,county:'臺北市',dog:214995,cat:0,stray:4946},
+  {year:90,county:'臺南市',dog:50443,cat:0,stray:2807},
+  {year:90,county:'嘉義市',dog:19979,cat:0,stray:1191},
+  {year:90,county:'臺中市',dog:64237,cat:0,stray:3113},
+  {year:90,county:'新竹市',dog:35936,cat:0,stray:1688},
+  {year:90,county:'基隆市',dog:27802,cat:0,stray:5229},
+  {year:90,county:'澎湖縣',dog:3212,cat:0,stray:311},
+  {year:90,county:'花蓮縣',dog:43168,cat:0,stray:4989},
+  {year:90,county:'臺東縣',dog:32995,cat:0,stray:4036},
+  {year:90,county:'屏東縣',dog:100802,cat:0,stray:8143},
+  {year:90,county:'高雄縣',dog:91241,cat:0,stray:10906},
+  {year:90,county:'臺南縣',dog:76569,cat:0,stray:5439},
+  {year:90,county:'嘉義縣',dog:42612,cat:0,stray:2662},
+  {year:90,county:'雲林縣',dog:66392,cat:0,stray:2819},
+  {year:90,county:'南投縣',dog:39104,cat:0,stray:3730},
+  {year:90,county:'彰化縣',dog:86792,cat:0,stray:12141},
+  {year:90,county:'臺中縣',dog:157680,cat:0,stray:21849},
+  {year:90,county:'苗栗縣',dog:36897,cat:0,stray:11302},
+  {year:90,county:'新竹縣',dog:43337,cat:0,stray:4828},
+  {year:90,county:'桃園縣',dog:133657,cat:0,stray:16187},
+  {year:90,county:'宜蘭縣',dog:28223,cat:0,stray:8430},
+  {year:90,county:'臺北縣',dog:278346,cat:0,stray:35960}
+];
+
+function fmt(n){
+  if(!n)return'—';
+  if(n>=10000)return(n/10000).toFixed(1)+'萬';
+  return n.toLocaleString('zh-TW');
+}
+function fmtFull(n){return n?n.toLocaleString('zh-TW'):'—';}
+
+const years=[...new Set(RAW.map(d=>d.year))].sort((a,b)=>a-b);
+
+function byYearAgg(){
+  const m={};
+  years.forEach(y=>m[y]={dog:0,cat:0,stray:0});
+  RAW.forEach(d=>{m[d.year].dog+=d.dog;m[d.year].cat+=d.cat;m[d.year].stray+=d.stray;});
+  return m;
+}
+const agg=byYearAgg();
+
+// KPI
+const y112=RAW.filter(d=>d.year===112);
+const d112=y112.reduce((s,d)=>s+d.dog,0);
+const c112=y112.reduce((s,d)=>s+d.cat,0);
+const maxStray=Math.max(...RAW.map(d=>d.stray));
+const stray113=RAW.filter(d=>d.year===113).reduce((s,d)=>s+d.stray,0);
+
+document.getElementById('kpiDog').textContent=fmt(d112);
+document.getElementById('kpiCat').textContent=fmt(c112);
+document.getElementById('kpiStray').textContent=fmt(maxStray);
+document.getElementById('heroTotalDog').textContent=fmt(d112);
+document.getElementById('heroTotalCat').textContent=fmt(c112);
+document.getElementById('heroTotalStray').textContent=fmt(stray113);
+
+// Chart defaults
+const CHART_OPTS={
+  responsive:true,maintainAspectRatio:true,
+  plugins:{
+    legend:{display:false},
+    tooltip:{
+      backgroundColor:'rgba(30,22,10,0.92)',
+      titleColor:'#e8c48a',bodyColor:'rgba(248,246,241,0.9)',
+      padding:12,cornerRadius:10,
+      callbacks:{label:ctx=>' '+ctx.dataset.label+': '+(ctx.raw?ctx.raw.toLocaleString('zh-TW'):'無資料')}
+    }
+  },
+  scales:{
+    x:{grid:{color:'rgba(30,22,10,0.04)'},ticks:{font:{family:'DM Mono',size:11},color:'rgba(30,22,10,0.35)',maxTicksLimit:13}},
+    y:{grid:{color:'rgba(30,22,10,0.04)'},ticks:{font:{family:'DM Mono',size:11},color:'rgba(30,22,10,0.35)',callback:v=>v>=10000?(v/10000).toFixed(0)+'萬':v.toLocaleString()}}
+  }
+};
+
+// Trend chart
+let tChart;
+const tCtx=document.getElementById('trendChart').getContext('2d');
+const TITLES={all:'全臺歷年犬貓數量',dog:'全臺歷年家犬數量',cat:'全臺歷年家貓數量',stray:'全臺歷年遊蕩犬數量'};
+
+function switchChart(mode,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('trendTitle').textContent=TITLES[mode];
+  if(tChart)tChart.destroy();
+  const labels=years.map(y=>'民'+y);
+  const ds=[];
+  if(mode==='all'||mode==='dog')ds.push({label:'家犬',data:years.map(y=>agg[y].dog||null),borderColor:'#1e6b6b',backgroundColor:'rgba(30,107,107,0.06)',fill:false,tension:0.4,pointRadius:3,pointHoverRadius:6,borderWidth:2});
+  if(mode==='all'||mode==='cat')ds.push({label:'家貓',data:years.map(y=>agg[y].cat||null),borderColor:'#9e3d22',backgroundColor:'rgba(158,61,34,0.06)',fill:false,tension:0.4,pointRadius:3,pointHoverRadius:6,borderWidth:2});
+  if(mode==='all'||mode==='stray')ds.push({label:'遊蕩犬',data:years.map(y=>agg[y].stray||null),borderColor:'#b8722a',backgroundColor:'rgba(184,114,42,0.06)',fill:false,tension:0.4,pointRadius:3,pointHoverRadius:6,borderWidth:2});
+  tChart=new Chart(tCtx,{type:'line',data:{labels,datasets:ds},options:CHART_OPTS});
+}
+switchChart('all',document.querySelector('.tab-btn.active'));
+
+// County grid
+const counties=[...new Set(RAW.map(d=>d.county))].sort();
+const y112map={};
+y112.forEach(d=>{y112map[d.county]=d;});
+
+const cgrid=document.getElementById('countyGrid');
+counties.forEach(county=>{
+  const r=y112map[county]||{dog:0,cat:0};
+  const div=document.createElement('div');
+  div.className='county-card';
+  div.innerHTML=`<div class="county-name">${county}</div>
+    <div class="county-stat dog">🐕 ${fmtFull(r.dog)}</div>
+    <div class="county-stat cat">🐈 ${fmtFull(r.cat)}</div>`;
+  div.onclick=()=>showCounty(county,div);
+  cgrid.appendChild(div);
+});
+
+let cChart;
+function showCounty(county,el){
+  document.querySelectorAll('.county-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const det=document.getElementById('countyDetail');
+  det.classList.add('visible');
+  document.getElementById('detailName').textContent=county+' 歷年趨勢';
+  const data=RAW.filter(d=>d.county===county);
+  const yrs=[...new Set(data.map(d=>d.year))].sort((a,b)=>a-b);
+  if(cChart)cChart.destroy();
+  cChart=new Chart(document.getElementById('countyChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:yrs.map(y=>'民'+y),
+      datasets:[
+        {label:'家犬',data:yrs.map(y=>{const r=data.find(d=>d.year===y);return r?r.dog:null;}),backgroundColor:'rgba(30,107,107,0.65)',borderRadius:4},
+        {label:'家貓',data:yrs.map(y=>{const r=data.find(d=>d.year===y);return r?r.cat:null;}),backgroundColor:'rgba(158,61,34,0.65)',borderRadius:4},
+        {label:'遊蕩犬',data:yrs.map(y=>{const r=data.find(d=>d.year===y);return r?r.stray:null;}),backgroundColor:'rgba(184,114,42,0.65)',borderRadius:4}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      plugins:{
+        legend:{labels:{font:{family:'DM Mono',size:11},color:'rgba(30,22,10,0.55)',usePointStyle:true,padding:16}},
+        tooltip:{backgroundColor:'rgba(30,22,10,0.92)',titleColor:'#e8c48a',bodyColor:'rgba(248,246,241,0.9)',padding:12,cornerRadius:10,callbacks:{label:ctx=>' '+ctx.dataset.label+': '+(ctx.raw?ctx.raw.toLocaleString('zh-TW'):'無資料')}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(30,22,10,0.04)'},ticks:{font:{family:'DM Mono',size:10},color:'rgba(30,22,10,0.4)'}},
+        y:{grid:{color:'rgba(30,22,10,0.04)'},ticks:{font:{family:'DM Mono',size:10},color:'rgba(30,22,10,0.4)',callback:v=>v>=10000?(v/10000).toFixed(0)+'萬':v.toLocaleString()}}
+      }
+    }
+  });
+  det.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function closeDetail(){
+  document.getElementById('countyDetail').classList.remove('visible');
+  document.querySelectorAll('.county-card').forEach(c=>c.classList.remove('selected'));
+}
+
+// Table
+let sortKey='year',sortAsc=false,tableData=[...RAW];
+
+const yf=document.getElementById('yearFilter');
+years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent='民國'+y+'年';yf.appendChild(o);});
+
+function filterTable(){
+  const q=document.getElementById('searchBox').value.trim();
+  const y=parseInt(document.getElementById('yearFilter').value)||0;
+  tableData=RAW.filter(d=>(!q||d.county.includes(q))&&(!y||d.year===y));
+  renderTable();
+}
+
+let sortEls={};
+function sortTable(key,th){
+  if(sortKey===key)sortAsc=!sortAsc;else{sortKey=key;sortAsc=false;}
+  document.querySelectorAll('thead th').forEach(t=>{t.classList.remove('sorted','asc');});
+  th.classList.add('sorted');
+  if(sortAsc)th.classList.add('asc');
+  renderTable();
+}
+
+function renderTable(){
+  const maxD=Math.max(...RAW.map(d=>d.dog));
+  const maxC=Math.max(...RAW.map(d=>d.cat));
+  const maxS=Math.max(...RAW.map(d=>d.stray));
+  const sorted=[...tableData].sort((a,b)=>{
+    const va=a[sortKey]!==undefined?a[sortKey]:a.county;
+    const vb=b[sortKey]!==undefined?b[sortKey]:b.county;
+    if(typeof va==='string')return sortAsc?va.localeCompare(vb,'zh-TW'):vb.localeCompare(va,'zh-TW');
+    return sortAsc?va-vb:vb-va;
+  });
+  document.getElementById('tableBody').innerHTML=sorted.map(d=>`
+    <tr>
+      <td class="td-year">民${d.year}</td>
+      <td class="td-county">${d.county}</td>
+      <td class="td-num td-dog"><div class="bar-wrap"><div class="mini-bar" style="background:#1e6b6b;width:${Math.round(d.dog/maxD*72)||2}px"></div>${fmtFull(d.dog)}</div></td>
+      <td class="td-num td-cat"><div class="bar-wrap"><div class="mini-bar" style="background:#9e3d22;width:${Math.round(d.cat/maxC*72)||2}px"></div>${fmtFull(d.cat)}</div></td>
+      <td class="td-num td-stray"><div class="bar-wrap"><div class="mini-bar" style="background:#b8722a;width:${Math.round(d.stray/maxS*72)||2}px"></div>${fmtFull(d.stray)}</div></td>
+    </tr>`).join('');
+  document.getElementById('rowCount').textContent=sorted.length+'筆';
+}
+renderTable();
+
+// Insights
+const insights=[
+  {icon:'📈',title:'家貓數量快速成長',text:'民國100年後家貓登記數量顯著增加，臺北市在112年（15.7萬隻）首次超越家犬（11.9萬隻），反映都市居民寵物偏好的結構性轉移。'},
+  {icon:'🏙️',title:'六都主導寵物登記',text:'112年新北市（家犬21.4萬、家貓28.1萬）、高雄市（23.1萬、16.2萬）與臺中市（15.2萬、12.4萬）三都合計逾全臺50%的寵物登記數量。'},
+  {icon:'🐾',title:'南部縣市遊蕩犬集中',text:'113年調查中臺南市（19,990隻）、嘉義縣（16,944隻）、屏東縣（10,024隻）居前三，呈現顯著的南部區域集中現象。'},
+  {icon:'📊',title:'統計方法歷經調整',text:'民國102年起家犬統計結合民政系統及疫苗施打資料調整，各縣市數字較100年以前有所變動，進行跨年比較時需留意方法論差異。'},
+  {icon:'🗓️',title:'交替年度調查制',text:'偶數年（108、110、112年）調查家犬貓，奇數年（107、109、111、113年）調查遊蕩犬，並非每年度皆有完整三項數據。'},
+  {icon:'🏝️',title:'離島縣市數據特殊性',text:'連江縣因地理與人口特性，112年家犬253隻、家貓463隻，數量規模與本島縣市差異極大，分析時應與全臺數字分開解讀。'}
+];
+
+const ig=document.getElementById('insightsGrid');
+insights.forEach(ins=>{
+  ig.innerHTML+=`<div class="insight-card">
+    <div class="insight-header">
+      <div class="insight-icon-wrap">${ins.icon}</div>
+      <div class="insight-title">${ins.title}</div>
+    </div>
+    <p class="insight-text">${ins.text}</p>
+  </div>`;
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.08,rootMargin:'0px 0px -32px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
